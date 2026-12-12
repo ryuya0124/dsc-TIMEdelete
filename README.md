@@ -13,14 +13,14 @@ Project DIVAのScript Editorから書き出したテキストを整理するコ�
 
 1. [Releases](https://github.com/ryuya0124/dsc-TIMEdelete/releases) から利用環境に合ったファイルをダウンロードします。
 2. Script Editorでdscを開き、全文をコピーしてUTF-8のテキストファイルに保存します。
-3. WindowsではPCに合わせて `windows-x64` または `windows-arm64` を選んで展開し、`dsc-TIMEdelete.exe` を起動します。Ubuntuでは端末から `./dsc-TIMEdelete`、macOSではDMGの `dsc-TIMEdelete.command` を起動します。
+3. WindowsではPCに合わせて `windows-x64` または `windows-arm64` を選んで展開し、`dsc-TIMEdelete.exe` を起動します。Ubuntuでは端末から `./dsc-TIMEdelete`、macOSではIntel用（`macos-x64`）またはApple Silicon用（`macos-arm64`）のDMGを開き、 `dsc-TIMEdelete.command` を起動します。
 4. 初回は `2` または `ja` で日本語を選びます。入力ファイルの絶対パスを貼り付けてEnterを押します。
 5. `Output.txt` の内容を確認してScript Editorに貼り付けます。
 
 | OS | Settings.ini と Output.txt の既定の保存場所 |
 | --- | --- |
 | Windows 11 x64・ARM64 / Ubuntu x64 | 実行ファイルと同じフォルダ |
-| macOS Apple Silicon（ARM64） | `~/Documents/dsc-TIMEdelete` |
+| macOS Intel（x64）・Apple Silicon（ARM64） | `~/Documents/dsc-TIMEdelete` |
 
 **既存の出力ファイルは上書きされます。** 入力、出力、設定にはそれぞれ別のファイルを指定してください。UTF-8のBOM、改行形式、末尾の改行の有無は保持されます。元のdscバイナリは直接読み込めません。
 

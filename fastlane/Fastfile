@@ -42,7 +42,7 @@ platform :mac do
     end
   end
 
-  desc 'Sign the Apple Silicon command-line application'
+  desc 'Sign the macOS command-line application'
   lane :sign_cli do
     Dir.chdir(PROJECT_ROOT) do
       binary = 'dist/dsc-TIMEdelete/dsc-TIMEdelete'
@@ -56,7 +56,7 @@ platform :mac do
   lane :notarize_release do
     Dir.chdir(PROJECT_ROOT) do
       dmg_staging_path = File.expand_path('dist/dmg-staging')
-      dmg_path = File.expand_path('dist/dsc-TIMEdelete-macos-arm64.dmg')
+      dmg_path = File.expand_path('dist/dsc-TIMEdelete.dmg')
 
       FileUtils.rm_rf(dmg_staging_path)
       FileUtils.mkdir_p(dmg_staging_path)

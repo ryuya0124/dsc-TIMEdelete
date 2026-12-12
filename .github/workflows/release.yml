@@ -7,6 +7,10 @@ on:
         description: Sign and notarize the macOS DMG on main
         type: boolean
         default: false
+      release_tag:
+        description: Optional published tag to rebuild from main
+        type: string
+        default: ''
   pull_request:
   push:
     branches: [main]
@@ -20,7 +24,7 @@ jobs:
     name: ${{ matrix.name }}
     runs-on: ${{ matrix.os }}
     env:
-      SIGN_MAC: ${{ matrix.os == 'macos-26' && (startsWith(github.ref, 'refs/tags/v') || (github.ref == 'refs/heads/main' && inputs.notarize)) }}
+      SIGN_MAC: ${{ startsWith(matrix.os, 'macos-') && (startsWith(github.ref, 'refs/tags/v') || (github.ref == 'refs/heads/main' && inputs.notarize)) }}
     strategy:
       fail-fast: false
       matrix:
@@ -37,10 +41,28 @@ jobs:
           - name: macOS 26 Apple Silicon
             os: macos-26
             artifact: dsc-TIMEdelete-macos-arm64
+            mach: arm64
+          - name: macOS 26 Intel
+            os: macos-26-intel
+            artifact: dsc-TIMEdelete-macos-x64
+            mach: x86_64
 
     steps:
+      - name: Resolve published source for a rebuild
+        id: source
+        if: github.event_name == 'workflow_dispatch' && inputs.release_tag != ''
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ inputs.release_tag }}
+        run: |
+          [[ "$GITHUB_REF" == refs/heads/main && "$TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]] || exit 1
+          test "$(gh release view "$TAG" --repo "$GITHUB_REPOSITORY" --json isDraft --jq .isDraft)" = false
+          echo "ref=refs/tags/$TAG" >> "$GITHUB_OUTPUT"
+
       - uses: actions/checkout@v7
         with:
+          ref: ${{ steps.source.outputs.ref || github.ref }}
           persist-credentials: false
       - uses: actions/setup-go@v7
         with:
@@ -70,7 +92,7 @@ jobs:
           cmp expected.txt interactive.txt
           rm -f dist/dsc-TIMEdelete/Settings.ini
           if [[ "$RUNNER_OS" == macOS ]]; then
-            test "$(lipo -archs "$exe")" = "arm64"
+            test "$(lipo -archs "$exe")" = "${{ matrix.mach }}"
           fi
 
       - name: Install fastlane
@@ -86,7 +108,7 @@ jobs:
           fastlane mac setup_certificates
           fastlane mac sign_cli
 
-      - name: Notarize, staple and verify Apple Silicon release
+      - name: Notarize, staple and verify macOS release
         if: env.SIGN_MAC == 'true'
         env:
           APPLE_API_KEY_BASE64: ${{ secrets.APPLE_API_KEY_BASE64 }}
@@ -101,8 +123,10 @@ jobs:
           umask "$previous_umask"
           fastlane mac notarize_release
           codesign --verify --strict --verbose=2 dist/dsc-TIMEdelete/dsc-TIMEdelete
-          xcrun stapler validate dist/dsc-TIMEdelete-macos-arm64.dmg
-          cp dist/dsc-TIMEdelete-macos-arm64.dmg "${{ matrix.artifact }}.dmg"
+          images=(dist/*.dmg)
+          test "${#images[@]}" = 1
+          xcrun stapler validate "${images[0]}"
+          cp "${images[0]}" "${{ matrix.artifact }}.dmg"
 
       - name: Verify Windows executable architecture
         if: runner.os == 'Windows'
