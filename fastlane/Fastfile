@@ -5,6 +5,11 @@ default_platform(:mac)
 SIGNING_IDENTITY = 'Developer ID Application: ryuya watanabe (FZ35ZF3CZV)'
 PROJECT_ROOT = File.expand_path('..', __dir__)
 
+def current_signing_identity
+  sh('/usr/bin/ruby', File.join(PROJECT_ROOT, 'fastlane', 'select-signing-identity.rb'),
+     SIGNING_IDENTITY, log: false).strip
+end
+
 platform :mac do
   desc 'Install the Developer ID certificate managed by match'
   lane :setup_certificates do
@@ -36,28 +41,13 @@ platform :mac do
     end
   end
 
-  desc 'Build and sign the Apple Silicon command-line application'
-  lane :build_signed do
+  desc 'Sign the Apple Silicon command-line application'
+  lane :sign_cli do
     Dir.chdir(PROJECT_ROOT) do
-      sh(
-        'python', '-m', 'PyInstaller',
-        '--clean', '--noconfirm', '--console', '--onedir',
-        '--target-arch', 'arm64',
-        '--add-data', 'lang.json:.',
-        '--codesign-identity', SIGNING_IDENTITY,
-        '--name', 'dsc-TIMEdelete',
-        'dsc-TIMEdelete.py'
-      )
-      Dir.glob('dist/dsc-TIMEdelete/**/*.framework').sort.reverse_each do |framework|
-        sh(
-          'codesign', '--force', '--deep',
-          '--options', 'runtime', '--timestamp',
-          '--sign', SIGNING_IDENTITY,
-          framework
-        )
-        sh('codesign', '--verify', '--deep', '--strict', '--verbose=2', framework)
-      end
-      sh('codesign', '--verify', '--strict', '--verbose=2', 'dist/dsc-TIMEdelete/dsc-TIMEdelete')
+      binary = 'dist/dsc-TIMEdelete/dsc-TIMEdelete'
+      sh('codesign', '--force', '--options', 'runtime', '--timestamp', '--sign',
+         current_signing_identity, binary)
+      sh('codesign', '--verify', '--strict', '--verbose=2', binary)
     end
   end
 
@@ -80,7 +70,7 @@ platform :mac do
         '-ov', '-format', 'UDZO',
         dmg_path
       )
-      sh('codesign', '--force', '--timestamp', '--sign', SIGNING_IDENTITY, dmg_path)
+      sh('codesign', '--force', '--timestamp', '--sign', current_signing_identity, dmg_path)
       sh('codesign', '--verify', '--strict', '--verbose=2', dmg_path)
       sh(
         'xcrun', 'notarytool', 'submit', dmg_path,

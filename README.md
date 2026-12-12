@@ -1,90 +1,42 @@
 # dsc-TIMEdelete
 
-[Releases](https://github.com/ryuya0124/dsc-TIMEdelete/releases)から利用環境に合うファイルをダウンロードしてください。
-全OS版ともインストール不要のポータブル配布です。Windows／Ubuntu版はアーカイブを展開して実行し、アンインストール時は展開したフォルダを削除してください。macOS版は署名・公証済みDMGを開き、`dsc-TIMEdelete.command`をダブルクリックして起動します。macOS版の設定と既定出力は`~/Documents/dsc-TIMEdelete`に保存され、アンインストール時はDMGと必要に応じてこのフォルダを削除します。
+Project DIVAのScript Editorから書き出したテキストを整理するコマンドラインツールです。行頭が大文字の `TIME` で始まる行が連続したとき、各まとまりの最後の1行を残します。空行やコメント、先頭に空白がある行でまとまりが区切られます。
 
-| OS | 対応状況 |
+| 入力 | 出力 |
 | --- | --- |
-| Windows 11 x64 | 対応（Windows Server 2025でビルド） |
-| Ubuntu latest x64 | 対応 |
-| macOS 26 Apple Silicon | 対応 |
-
-## このツールについて
-・Project DIVAで使われるdscファイルから  
-　不要なタイムスタンプ行(TIME();)を削除するツールです。
-
-・「TIME」から始まる行が2行以上連続で続いたときに
-最も下のものだけを残して削除します。
+| `TIME(100);` | |
+| `TIME(200);` | `TIME(200);` |
+| `BAR(1);` | `BAR(1);` |
+| `TIME(300);` | `TIME(300);` |
 
 ## 使い方
-・Script Editorでdscファイルを読み込みます。
 
-・Script Editor上でテキストを全文コピーして、  
-　PC内の適当な場所に.txt形式で保存しておきます。
+1. [Releases](https://github.com/ryuya0124/dsc-TIMEdelete/releases) から利用環境に合ったファイルをダウンロードします。
+2. Script Editorでdscを開き、全文をコピーしてUTF-8のテキストファイルに保存します。
+3. Windowsでは展開した `dsc-TIMEdelete.exe`、Ubuntuでは端末から `./dsc-TIMEdelete`、macOSではDMGの `dsc-TIMEdelete.command` を起動します。
+4. 初回は `2` または `ja` で日本語を選びます。入力ファイルの絶対パスを貼り付けてEnterを押します。
+5. `Output.txt` の内容を確認してScript Editorに貼り付けます。
 
-・このテキストファイルの絶対パスをコピーしておきます。  
+| OS | Settings.ini と Output.txt の既定の保存場所 |
+| --- | --- |
+| Windows 11 x64 / Ubuntu x64 | 実行ファイルと同じフォルダ |
+| macOS Apple Silicon | `~/Documents/dsc-TIMEdelete` |
 
-・このツールを起動し、テキストファイルへの絶対パスを入力します。  
-　(初回起動時は最初に言語を設定します)
+**既存の出力ファイルは上書きされます。** 入力、出力、設定にはそれぞれ別のファイルを指定してください。UTF-8のBOM、改行形式、末尾の改行の有無は保持されます。元のdscバイナリは直接読み込めません。
 
-・処理が無事に終了するとこのツールがあるフォルダ内に  
-　Output.txtというテキストファイルが生成されます。
+## コマンド例 / Command line
 
-・Output.txtを全文コピーして、Script Editorでペーストすることで、  
-　不要なタイムスタンプを削除することができます。
-
-コマンドラインから入力・出力ファイルと言語を指定することもできます。
-
-```shell
+```sh
 dsc-TIMEdelete input.txt --output Output.txt --language ja
+dsc-TIMEdelete --language en -o "result file.txt" "input file.txt"
 ```
 
-## 二次配布について
-・ご自由にどうぞ。
+言語は `Settings.ini` に保存されます。設定を変更するには `--language ja` または `--language en` を指定します。
 
-## 制作者X(Twitter)
-[@_ryuya_0124](https://twitter.com/_ryuya_0124)
+## English
 
-## About this tool
-This tool deletes unnecessary timestamp lines (TIME();) from dsc files used in Project DIVA.
+Export the script as UTF-8 text from Project DIVA Script Editor. Run the tool, choose English with `1` or `en`, and paste the input path. Copy the resulting text back into Script Editor. Each run of lines beginning with uppercase `TIME` is reduced to its final line.
 
-When two or more lines starting with "TIME" are followed in succession,
-only the bottom one is left and deleted.
+The default output is `Output.txt` beside the executable on Windows and Ubuntu, or in `~/Documents/dsc-TIMEdelete` on macOS. An existing output file is replaced. Use separate input, output and settings files. The examples above show how to select a destination and save a language preference.
 
-## How to use  
-Load a dsc file in the Script Editor.
-
-Copy the entire text in the Script Editor and save it in .txt format  
-in an appropriate location on your PC.
-
-Copy the absolute path of the text file.
-
-Start the tool and enter the absolute path to the text file.  
-(The first time the tool is launched, the language is set first.)
-
-When the process is successfully completed, a text file named "Output.txt"  
-will be generated in current directory.
-
-You can remove unnecessary timestamps by copying the Output.txt file  
-in its entirety and pasting it in the Script Editor.
-
-The input, output, and language can also be supplied on the command line:
-
-```shell
-dsc-TIMEdelete input.txt --output Output.txt --language en
-```
-
-## Build
-
-Python 3.14 is used for release builds.
-
-```shell
-python -m pip install -r requirements-build.txt
-python -m unittest discover -s tests -v
-python -m PyInstaller --clean --noconfirm --console --onedir --add-data "lang.json:." --name dsc-TIMEdelete dsc-TIMEdelete.py
-```
-
-Pushing a version tag builds and publishes Windows, Ubuntu, and Apple Silicon macOS archives through GitHub Actions. The macOS DMG is signed with the Developer ID Application certificate managed by fastlane match, notarized by Apple, and stapled. The Windows job compiles the PyInstaller 6.22.3 bootloader locally and uses `onedir` packaging to reduce antivirus false-positive risk; it cannot guarantee that every antivirus engine will accept every build.
-
-## Secondary distribution
-Secondary distribution is permitted.
+[ビルドとテスト / Build](DEVELOPMENT.md) · [作者 / Author](https://x.com/_ryuya_0124) · [License](LICENSE)

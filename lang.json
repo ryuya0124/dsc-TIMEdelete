@@ -1,20 +1,26 @@
 {
     "en": {
-        "input": "Input: {}",
-        "output": "Output: {}",
+        "input": "Input:",
+        "output": "Output:",
         "completed": "Processing completed.",
-        "filepath": "Please Enter the file path:",
+        "filepath": "Enter the input file path:",
         "file_not_found": "The specified file could not be found.",
-        "invalid_characters": "File Path contains invalid characters.",
-        "result_file_path": "Result file path: {}"
+        "encoding": "Save the input file as UTF-8.",
+        "read_error": "Could not read input.",
+        "write_error": "Could not write output.",
+        "settings_error": "Could not save language settings.",
+        "conflict": "Choose separate files for input, output and Settings.ini."
     },
     "ja": {
-        "input": "入力: {}",
-        "output": "出力: {}",
+        "input": "入力:",
+        "output": "出力:",
         "completed": "処理が完了しました。",
-        "filepath": "ファイルへのパスを入力してください：",
+        "filepath": "ファイルへのパスを入力してください。",
         "file_not_found": "指定されたファイルは見つかりませんでした。",
-        "invalid_characters": "ファイルパスに不正な文字が含まれています。",
-        "result_file_path": "出力ファイルパス: {}"
+        "encoding": "入力ファイルはUTF-8で保存してください。",
+        "read_error": "入力ファイルを読み込めません。",
+        "write_error": "出力ファイルを保存できません。",
+        "settings_error": "言語設定を保存できません。",
+        "conflict": "入力、出力、Settings.iniには別々のファイルを指定してください。"
     }
 }
