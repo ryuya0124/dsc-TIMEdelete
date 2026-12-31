@@ -40,3 +40,11 @@ Export the script as UTF-8 text from Project DIVA Script Editor. Run the tool, c
 The default output is `Output.txt` beside the executable on Windows and Ubuntu, or in `~/Documents/dsc-TIMEdelete` on macOS. An existing output file is replaced. Use separate input, output and settings files. The examples above show how to select a destination and save a language preference.
 
 [ビルドとテスト / Build](DEVELOPMENT.md) · [作者 / Author](https://x.com/_ryuya_0124) · [License](LICENSE)
+
+## 開発を応援する / Support development
+
+このプロジェクトが役に立ったら、[GitHub Sponsors](https://github.com/sponsors/ryuya0124) で開発を応援していただけるとうれしいです。
+
+If this project helps you, consider supporting my work on [GitHub Sponsors](https://github.com/sponsors/ryuya0124).
+
+[![開発を応援する / Support development](https://img.shields.io/badge/Sponsor-EA4AAA?style=for-the-badge&logo=githubsponsors&logoColor=white)](https://github.com/sponsors/ryuya0124)
