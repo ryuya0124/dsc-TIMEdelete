@@ -1,5 +1,9 @@
 # dsc-TIMEdelete
 
+[![GitHub stars](https://img.shields.io/github/stars/ryuya0124/dsc-TIMEdelete?style=flat-square&color=e0a500)](https://github.com/ryuya0124/dsc-TIMEdelete/stargazers)
+[![GitHub release downloads](https://img.shields.io/github/downloads/ryuya0124/dsc-TIMEdelete/total?style=flat-square&color=007ec6)](https://github.com/ryuya0124/dsc-TIMEdelete/releases)
+[![GitHub release](https://img.shields.io/github/v/release/ryuya0124/dsc-TIMEdelete?style=flat-square&color=2da44e)](https://github.com/ryuya0124/dsc-TIMEdelete/releases/latest)
+
 Project DIVAのScript Editorから書き出したテキストを整理するコマンドラインツールです。行頭が大文字の `TIME` で始まる行が連続したとき、各まとまりの最後の1行を残します。空行やコメント、先頭に空白がある行でまとまりが区切られます。
 
 | 入力 | 出力 |
